@@ -54,6 +54,8 @@
     "test:cua": "pnpm build:cua && node scripts/smoke-cua.mjs",
     "test:cua-container": "node scripts/smoke-cua-container.mjs",
     "check:electron": "node scripts/check-electron.mjs",
+    "check:railway": "node scripts/gen-railway-dockerfile.mjs --check",
+    "sync:hermes-skills": "node scripts/sync-hermes-skills.mjs",
     "preview": "vite preview",
     "gen:bodies": "node --experimental-strip-types scripts/gen-mascot-bodies.ts",
     "gen:carved": "node --experimental-strip-types scripts/gen-carved-bodies.ts",

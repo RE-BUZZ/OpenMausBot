@@ -7,9 +7,9 @@ import { SettingRow, SettingsLook, SettingsMark, SettingsRows, Switch } from "./
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { importOutcome, localSetupImport, setupImportApi, skillsSummary, toolsSummary, type SetupImportClient } from "@/lib/setup-import";
+import { hermesLibraryApi, importOutcome, localSetupImport, setupImportApi, skillsSummary, toolsSummary, type HermesLibraryClient, type SetupImportClient } from "@/lib/setup-import";
 import { useStore } from "@/state/store";
-import { detectionCount, detectionSources, type SetupDetection, type SetupImportResult, type SetupSource } from "../../shared/setup-import";
+import { detectionCount, detectionSources, type HermesLibraryDetection, type SetupDetection, type SetupImportResult, type SetupSource } from "../../shared/setup-import";
 import { GrokBotMark } from "./GrokBotMark";
 import { HermesMark } from "./HermesMark";
 import { GrokMoveDialog } from "./lazy-screens";
@@ -219,6 +219,86 @@ function AiAppsImport({ client, local }: { client: SetupImportClient; local: boo
     onSkip={() => (status === "failed" ? setStatus("idle") : setDetection({ skills: [], tools: [] }))} />;
 }
 
+/** Hermes Agent's own skills, shipped with this release: any server can bring them in, Hermes installed or not. */
+export function HermesLibrarySection({ client = hermesLibraryApi }: { client?: HermesLibraryClient }) {
+  const [found, setFound] = useState<HermesLibraryDetection | null | undefined>(undefined);
+  const [optional, setOptional] = useState(false);
+  const [status, setStatus] = useState<"idle" | "working" | "failed">("idle");
+  const [added, setAdded] = useState<number | null>(null);
+  const [look, setLook] = useState(0);
+  const settings = useContext(SettingsLook);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    client.detect(controller.signal).then(setFound, () => setFound(null));
+    return () => controller.abort();
+  }, [client, look]);
+
+  const fresh = found ? found.skills.length + (optional ? found.optional.length : 0) : 0;
+  const bring = async () => {
+    if (!found || status === "working" || fresh === 0) return;
+    setStatus("working");
+    try {
+      const brought = await client.apply(optional ? { optional: true } : {});
+      setAdded(brought.added.length);
+      setStatus("idle");
+      setLook((count) => count + 1);
+    } catch {
+      setStatus("failed");
+    }
+  };
+
+  const subtitle = found === undefined ? t("settings.import.hermesLooking")
+    : found === null ? t("settings.import.hermesFailed")
+      : found.skills.length + found.optional.length === 0 ? t("settings.import.hermesAllHere")
+        : t("settings.import.hermesCount", { count: found.skills.length, optional: found.optional.length });
+  const controls = found && found.skills.length + found.optional.length > 0 ? (
+    <div className="flex flex-col gap-2">
+      {found.optional.length > 0 && (
+        <div className="flex items-center gap-6">
+          <span className="min-w-0 flex-1 text-[12px] leading-4 text-ink-secondary">{t("settings.import.hermesOptional", { count: found.optional.length })}</span>
+          <Switch checked={optional} disabled={status === "working"} aria-label={t("settings.import.hermesOptionalLabel")} onClick={() => setOptional(!optional)} />
+        </div>
+      )}
+      <button type="button" className="ui-button self-start" disabled={status === "working" || fresh === 0} onClick={() => void bring()}>
+        {status === "working" && <Loader2 size={14} className="animate-spin" />}
+        {status === "working" ? t("onboarding.import.bringing") : t("settings.import.hermesBring", { count: fresh })}
+      </button>
+    </div>
+  ) : null;
+  const notes = (
+    <>
+      {added !== null && <p role="status" className="text-[12px] text-success">{t("settings.import.hermesAdded", { count: added })}</p>}
+      {status === "failed" && <p role="alert" className="text-[12px] text-danger">{t("onboarding.import.error")}</p>}
+    </>
+  );
+  if (settings) {
+    return (
+      <div data-import-section="hermes-library" className="flex flex-col gap-2 px-4 py-3">
+        <div className="flex items-center gap-3">
+          <SettingsMark><HermesMark size={18} /></SettingsMark>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-[14px] leading-5 text-ink">{t("settings.import.hermesTitle")}</span>
+            <span className="text-[13px] leading-[18px] text-ink-secondary">{subtitle}</span>
+          </div>
+        </div>
+        {controls}
+        {notes}
+      </div>
+    );
+  }
+  return (
+    <section data-import-section="hermes-library" className="flex flex-col gap-3 rounded-xl bg-card p-4">
+      <div>
+        <div className="flex items-center gap-2 text-[15px] font-medium text-ink"><HermesMark size={16} />{t("settings.import.hermesTitle")}</div>
+        <div className="mt-0.5 text-[13px] leading-relaxed text-ink-secondary">{subtitle}</div>
+      </div>
+      {controls}
+      {notes}
+    </section>
+  );
+}
+
 export function GrokImportSection() {
   const [started, setStarted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -252,6 +332,7 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
       <SettingsRows>
         <GrokImportSection />
         <AiAppsImport client={client} local={localSetupImport(state.config?.cloudHome === true)} />
+        <HermesLibrarySection />
         {children}
       </SettingsRows>
     );
@@ -260,6 +341,7 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
     <div className="flex flex-col gap-4">
       <GrokImportSection />
       <AiAppsImport client={client} local={localSetupImport(state.config?.cloudHome === true)} />
+      <HermesLibrarySection />
       {children}
     </div>
   );

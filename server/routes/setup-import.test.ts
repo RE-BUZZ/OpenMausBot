@@ -31,6 +31,7 @@ const AUTH: Record<string, RequestAuth> = {
   owner: { kind: "loopback", scopes: ["admin", "client"] },
   service: { kind: "loopback", scopes: ["client"], trust: "service" },
   paired: { kind: "session", via: "bearer", scopes: ["admin", "client"], session: { id: "s1" } } as unknown as RequestAuth,
+  guest: { kind: "session", via: "cookie", scopes: ["client"], session: { id: "s2" } } as unknown as RequestAuth,
 };
 
 /** A fixture home with one skill and one MCP server; never the real one. */
@@ -59,7 +60,7 @@ function fakeGrokMove(available = true) {
   return { move, calls };
 }
 
-async function serve({ local = true, home = fixtureHome(), dataDir, grokMove = fakeGrokMove(false).move }: { local?: boolean; home?: string; dataDir?: string; grokMove?: GrokMove } = {}) {
+async function serve({ local = true, home = fixtureHome(), dataDir, grokMove = fakeGrokMove(false).move, library }: { local?: boolean; home?: string; dataDir?: string; grokMove?: GrokMove; library?: string } = {}) {
   const cfg = { mcpServers: {} } as Pick<AppConfig, "mcpServers" | "features">;
   const bot = { id: `bot-${randomUUID().slice(0, 8)}` };
   const store = new Store(() => ({ instanceId: "fixture", model: "fixture-model" }));
@@ -71,7 +72,7 @@ async function serve({ local = true, home = fixtureHome(), dataDir, grokMove = f
     mcpPolicyRefusal: () => undefined,
     persistMcpServers: (next) => { cfg.mcpServers = next; },
     store,
-    machine: () => ({ ...thisMachine(), home, platform: "darwin", env: {} }),
+    machine: () => ({ ...thisMachine(), home, platform: "darwin", env: {}, ...(library ? { library } : {}) }),
     ...(dataDir ? { dataDir } : {}),
     grokMove,
   })];
@@ -92,6 +93,40 @@ async function serve({ local = true, home = fixtureHome(), dataDir, grokMove = f
   });
   return { call, cfg, bot, store };
 }
+
+describe("the Hermes Agent skills route", () => {
+  function fixtureLibrary() {
+    const library = mkdtempSync(join(tmpdir(), "omb-hermes-library-"));
+    homes.push(library);
+    const put = (path: string, text: string) => {
+      mkdirSync(dirname(join(library, path)), { recursive: true });
+      writeFileSync(join(library, path), text);
+    };
+    put("skills/research/arxiv/SKILL.md", "---\nname: arxiv\ndescription: Search arXiv.\n---\n\nSearch.\n");
+    put("optional-skills/mlops/training/unsloth/SKILL.md", "---\nname: unsloth\ndescription: Fine-tune with Unsloth.\n---\n\nTrain.\n");
+    return library;
+  }
+
+  it("lets an admin on any server bring them in, never a bot's shell or a guest", async () => {
+    const { call, bot } = await serve({ local: false, library: fixtureLibrary() });
+    for (const auth of ["service", "guest"]) {
+      expect((await call("GET", "/api/setup-import/hermes-library", { auth })).status, auth).toBe(403);
+      expect((await call("POST", "/api/setup-import/hermes-library", { auth, body: {} })).status, auth).toBe(403);
+    }
+    const found = await call("GET", "/api/setup-import/hermes-library", { auth: "paired" });
+    expect(found.headers.get("cache-control")).toBe("no-store");
+    expect(await found.json()).toEqual({
+      skills: [{ name: "arxiv", description: "Search arXiv." }],
+      optional: [{ name: "unsloth", description: "Fine-tune with Unsloth." }],
+    });
+    expect((await call("POST", "/api/setup-import/hermes-library", { auth: "paired", body: { everything: true } })).status).toBe(400);
+    expect((await call("POST", "/api/setup-import/hermes-library", { auth: "paired", body: "{}", type: "text/plain" })).status).toBe(415);
+    expect(await (await call("POST", "/api/setup-import/hermes-library", { auth: "paired", body: {} })).json()).toMatchObject({ added: ["arxiv"] });
+    expect(await (await call("POST", "/api/setup-import/hermes-library", { body: { optional: true } })).json()).toMatchObject({ added: ["unsloth"], present: ["arxiv"] });
+    expect(importedSkillsFor(bot.id, new Set()).map((skill) => skill.name)).toEqual(["arxiv", "unsloth"]);
+    expect(await (await call("GET", "/api/setup-import/hermes-library")).json()).toEqual({ skills: [], optional: [] });
+  });
+});
 
 describe("the setup import routes", () => {
   it("hands out what Grok Bot left on this computer only to the owner's own loopback there", async () => {

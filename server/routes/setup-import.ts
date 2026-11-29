@@ -4,7 +4,7 @@ import { claudeUserMcpEnabled, DATA_DIR, type AppConfig } from "../config.ts";
 import { importGrokHistory, type GrokHistoryStore } from "../grok-history.ts";
 import { lookForGrokBot, removeOldCursorSignIn } from "../grok-local.ts";
 import { createGrokMove, type GrokMove } from "../grok-move-tunnel.ts";
-import { applySetupImport, detectSetup, thisMachine, type SetupHost, type SetupMachine } from "../setup-import.ts";
+import { applySetupImport, detectHermesLibrary, detectSetup, importHermesLibrary, thisMachine, type SetupHost, type SetupMachine } from "../setup-import.ts";
 import type { BusyFlag } from "./config.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
@@ -25,11 +25,13 @@ export interface SetupImportRouteDeps {
 }
 
 export const SETUP_IMPORT_PATH = "/api/setup-import";
+export const HERMES_LIBRARY_PATH = "/api/setup-import/hermes-library";
 export const GROK_LOOK_PATH = "/api/setup-import/grok";
 export const GROK_CONNECTOR_PATH = "/api/setup-import/grok/connector";
 export const GROK_HISTORY_PATH = "/api/setup-import/grok/history";
 const LOCAL_ONLY = "Only the desktop app on the computer running OpenMausBot can bring in that computer's skills and tools.";
 const requestSchema = z.object({ skills: z.boolean().optional(), tools: z.boolean().optional() }).strict();
+const librarySchema = z.object({ optional: z.boolean().optional() }).strict();
 const historySchema = z.object({ botId: z.string().min(1).max(200), grokName: z.string().trim().min(1).max(500) }).strict();
 
 /** GET finds what is new here; POST brings in the chosen kinds. The Grok Bot connector: POST opens the link (a quick
@@ -48,6 +50,21 @@ export function createSetupImportRoutes(deps: SetupImportRouteDeps): RouteHandle
     claudeUserMcp: () => claudeUserMcpEnabled(deps.cfg),
   };
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
+    if (path === HERMES_LIBRARY_PATH) {
+      // Reads only the skills this release ships, never the server computer's files: any admin may bring them in.
+      if (method !== "GET" && method !== "POST") return json(res, 405, { error: "method not allowed" });
+      if (!auth.scopes.includes("admin") || (auth.kind === "loopback" && auth.trust === "service")) {
+        return json(res, 403, { error: "Only the owner can bring in Hermes Agent's skills." });
+      }
+      res.setHeader("Cache-Control", "no-store");
+      if (method === "GET") return json(res, 200, detectHermesLibrary(machine()));
+      if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
+        return json(res, 415, { error: "content-type must be application/json" });
+      }
+      const parsed = librarySchema.safeParse(await readBody(req, 1_024));
+      if (!parsed.success) return json(res, 400, { error: "Send {} or {\"optional\": true}." });
+      return json(res, 200, importHermesLibrary(machine(), parsed.data));
+    }
     if (path === GROK_LOOK_PATH) {
       if (method !== "GET") return json(res, 405, { error: "method not allowed" });
       if (!deps.local || auth.kind !== "loopback" || auth.trust === "service") return json(res, 403, { error: LOCAL_ONLY });

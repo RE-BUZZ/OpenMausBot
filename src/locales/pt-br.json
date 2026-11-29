@@ -12377,5 +12377,14 @@
   "server.github.card.description": "Conecte o GitHub para que {bot} possa enviar o trabalho para os seus repositórios.",
   "server.github.card.connectInApps": "Conecte o GitHub por este cartão no app do seu computador, ou em Apps.",
   "githubSignIn.title": "Login no GitHub",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "settings.import.hermesTitle": "Skills do Hermes Agent",
+  "settings.import.hermesLooking": "Procurando as skills do Hermes Agent…",
+  "settings.import.hermesFailed": "Não foi possível ler as skills do Hermes Agent.",
+  "settings.import.hermesAllHere": "Todas as skills do Hermes Agent já estão aqui.",
+  "settings.import.hermesCount": "{count} skills que vêm com o Hermes Agent, mais {optional} opcionais. Não precisa instalar o Hermes.",
+  "settings.import.hermesOptional": "Trazer também as {count} skills opcionais do hub do Hermes",
+  "settings.import.hermesOptionalLabel": "Incluir skills opcionais",
+  "settings.import.hermesBring": "Trazer {count} skills",
+  "settings.import.hermesAdded": "{count} skills adicionadas. Cada bot lista as que combinam com o que ele faz; mude isso nas Skills dele."
 }

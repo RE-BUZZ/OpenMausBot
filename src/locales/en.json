@@ -12377,5 +12377,14 @@
   "server.github.card.clone": "{bot} couldn't clone {repo}: GitHub isn't connected.",
   "server.github.card.fetch": "{bot} couldn't fetch from {repo}: GitHub isn't connected.",
   "server.github.card.description": "Connect GitHub so {bot} can push its work to your repositories.",
-  "server.github.card.connectInApps": "Connect GitHub from this card in the app on your computer, or in Apps."
+  "server.github.card.connectInApps": "Connect GitHub from this card in the app on your computer, or in Apps.",
+  "settings.import.hermesTitle": "Hermes Agent skills",
+  "settings.import.hermesLooking": "Looking for Hermes Agent's skills…",
+  "settings.import.hermesFailed": "Couldn't read Hermes Agent's skills.",
+  "settings.import.hermesAllHere": "All of Hermes Agent's skills are already here.",
+  "settings.import.hermesCount": "{count} skills Hermes Agent ships, plus {optional} optional ones. No need to install Hermes.",
+  "settings.import.hermesOptional": "Also bring in the {count} optional skills from Hermes' hub",
+  "settings.import.hermesOptionalLabel": "Include optional skills",
+  "settings.import.hermesBring": "Bring in {count} skills",
+  "settings.import.hermesAdded": "Added {count} skills. Each bot lists the ones that fit what it does; change that under its Skills."
 }

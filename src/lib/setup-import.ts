@@ -2,7 +2,7 @@ import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { api } from "@/state/store";
 import {
-  detectionCount, detectionSources, type SetupDetection, type SetupImportRequest, type SetupImportResult, type SetupSource,
+  detectionCount, detectionSources, type HermesLibraryDetection, type HermesLibraryRequest, type SetupDetection, type SetupImportRequest, type SetupImportResult, type SetupSource,
 } from "../../shared/setup-import";
 
 export interface SetupImportClient {
@@ -13,6 +13,16 @@ export interface SetupImportClient {
 export const setupImportApi: SetupImportClient = {
   detect: (signal) => api<SetupDetection>("/api/setup-import", { signal }),
   apply: (request) => api<SetupImportResult>("/api/setup-import", { method: "POST", body: JSON.stringify(request), timeoutMs: 120_000 }),
+};
+
+export interface HermesLibraryClient {
+  detect(signal: AbortSignal): Promise<HermesLibraryDetection>;
+  apply(request: HermesLibraryRequest): Promise<NonNullable<SetupImportResult["skills"]>>;
+}
+
+export const hermesLibraryApi: HermesLibraryClient = {
+  detect: (signal) => api<HermesLibraryDetection>("/api/setup-import/hermes-library", { signal }),
+  apply: (request) => api<NonNullable<SetupImportResult["skills"]>>("/api/setup-import/hermes-library", { method: "POST", body: JSON.stringify(request), timeoutMs: 120_000 }),
 };
 
 /** The desktop app's own window on its own server: never a hosted server, another server it connects to, or a browser. */

@@ -25,6 +25,18 @@ export interface SetupImportResult {
   tools?: { added: string[]; present: string[]; skipped: Array<{ name: string; reason: ToolSkip }> };
 }
 
+/** Hermes Agent's skills as the release ships them, not yet brought in: `skills` are the ones Hermes installs by default,
+ * `optional` the ones it offers from its hub. */
+export interface HermesLibraryDetection {
+  skills: Array<{ name: string; description: string }>;
+  optional: Array<{ name: string; description: string }>;
+}
+
+/** `optional` brings in the hub's skills as well. */
+export interface HermesLibraryRequest {
+  optional?: boolean;
+}
+
 export function detectionCount(detection: SetupDetection | null | undefined): number {
   return detection ? detection.skills.length + detection.tools.length : 0;
 }

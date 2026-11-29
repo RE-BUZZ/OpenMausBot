@@ -105,6 +105,11 @@ The input gate of the bots' browser desktop view
 Hermes Agent, https://github.com/NousResearch/hermes-agent, Copyright (c) 2025
 Nous Research, used under the MIT License (third_party/hermes-agent/LICENSE).
 
+The Hermes Agent skills (skills/hermes-agent) are copied from Hermes Agent,
+https://github.com/NousResearch/hermes-agent, Copyright (c) 2025 Nous Research,
+used under the MIT License (skills/hermes-agent/LICENSE). Some skills carry
+their own LICENSE file beside their SKILL.md.
+
 The social post previews template (skills/social-posts/posts.html) adapts the
 post card markup and platform styling of MiniMock,
 https://github.com/minianon/MiniMock, Copyright (c) 2026 Tushar Bhardwaj, used

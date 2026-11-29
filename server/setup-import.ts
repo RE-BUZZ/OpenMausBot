@@ -1,6 +1,6 @@
 // The welcome flow's "Bring what you already use": finds the skills and MCP servers of a person's other AI tools on
-// this computer and brings them in. It opens only the paths setupPaths names, plus the text files inside each skill
-// folder; credential, session and history files are never listed, opened or copied, and nothing found is uploaded.
+// this computer and brings them in, with the Hermes Agent skills this release ships. It opens only the paths setupPaths
+// names and that shipped folder, plus the text files inside each skill folder; credential, session and history files are never listed, opened or copied, and nothing found is uploaded.
 // A link out of a skills folder is followed only while it stays in the home folder, out of the folders macOS guards
 // and out of the tools' own logins and history. Skills are copied once into this computer's imported skills, which every bot uses (imported-skills.ts);
 // MCP servers go through the same parser as Plugins → MCP servers → Paste config, switched off.
@@ -9,11 +9,12 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, read
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
-import type { SetupDetection, SetupImportRequest, SetupImportResult, SetupSource, SkillSkip, SkillSource, ToolSkip } from "../shared/setup-import.ts";
+import type { HermesLibraryDetection, HermesLibraryRequest, SetupDetection, SetupImportRequest, SetupImportResult, SetupSource, SkillSkip, SkillSource, ToolSkip } from "../shared/setup-import.ts";
 import { holdsCredential } from "../shared/redact.ts";
 import { parseSkillMd, SKILL_FILE_MAX_BYTES, type ParsedSkill } from "../shared/skill-md.ts";
 import { importedSkillIntact, readImportedSkills, storeImportedSkills, type ImportedSkillEntry, type ImportedSkillInput } from "./imported-skills.ts";
 import { scanSkillFolder } from "./skill-folder.ts";
+import { bundledSkillsRoot } from "./skill-library.ts";
 import { importedMcpServerName, isRemoteMcpServer, mcpSharedServerRoom, parseMcpServersImport, parseStoredMcpServer, type StoredMcpServer } from "./mcp-registry.ts";
 import { parse as parseYaml } from "yaml";
 import { parseToml } from "./toml-lite.ts";
@@ -34,6 +35,8 @@ export interface SetupMachine {
   platform: NodeJS.Platform;
   env: Record<string, string | undefined>;
   fs: SetupFs;
+  /** The Hermes Agent skills this release ships (skills/hermes-agent), offered whether or not Hermes is installed. */
+  library?: string;
 }
 
 /** What finding and bringing in need from the server. Skills need nothing from it: they are kept once for every bot. */
@@ -89,7 +92,7 @@ const nodeFs: SetupFs = {
 };
 
 export function thisMachine(): SetupMachine {
-  return { home: homedir(), platform: process.platform, env: process.env, fs: nodeFs };
+  return { home: homedir(), platform: process.platform, env: process.env, fs: nodeFs, library: join(bundledSkillsRoot(), "hermes-agent") };
 }
 
 type ToolFormat = "claudeJson" | "json" | "toml" | "yaml";
@@ -122,11 +125,11 @@ export function setupPaths(machine: Pick<SetupMachine, "home" | "platform" | "en
     skills: [
       { source: "claudeCode", root: join(home, ".claude", "skills"), label: "~/.claude/skills" },
       { source: "codex", root: join(codexHome, "skills"), label: codexLabel },
-      // Hermes files skills under category folders, and lists the ones it ships (not the person's) in .bundled_manifest.
-      { source: "hermes", root: join(hermesHome, "skills"), label: hermesLabel, nested: true, bundled: join(hermesHome, "skills", ".bundled_manifest") },
+      // Hermes files skills under category folders.
+      { source: "hermes", root: join(hermesHome, "skills"), label: hermesLabel, nested: true },
       { source: "openclaw", root: join(openclawHome, "skills"), label: `${openclawLabel}/skills`, nested: true },
       { source: "openclaw", root: join(openclawHome, "workspace", "skills"), label: `${openclawLabel}/workspace/skills`, nested: true },
-    ] satisfies Array<{ source: SkillSource; root: string; label: string; nested?: boolean; bundled?: string }>,
+    ] satisfies Array<{ source: SkillSource; root: string; label: string; nested?: boolean }>,
     tools: [
       { source: "claudeCode", path: join(home, ".claude.json"), format: "claudeJson", max: CLAUDE_JSON_MAX_BYTES },
       { source: "claudeDesktop", path: join(desktop, "claude_desktop_config.json"), format: "json", max: CONFIG_MAX_BYTES },
@@ -253,16 +256,6 @@ function skillFolderAllowed(places: Places, real: string): boolean {
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 
-const MANIFEST_MAX_BYTES = 256 * 1024;
-
-/** The skills Hermes seeded from its own install: one `name:hash` line each (tools/skills_sync.py). */
-function bundledSkillNames(machine: SetupMachine, manifest: string): Set<string> {
-  const bytes = machine.fs.read(manifest, MANIFEST_MAX_BYTES, false);
-  const text = bytes ? utf8(bytes) : null;
-  if (!text) return new Set();
-  return new Set(text.split(/\r?\n/).map((line) => line.split(":")[0]!.trim()).filter(Boolean));
-}
-
 /** Skill folders with a valid SKILL.md, Claude Code's first; a name found twice keeps its first folder. */
 function findSkills(machine: SetupMachine): FoundSkill[] {
   const places = placesFor(machine);
@@ -272,7 +265,6 @@ function findSkills(machine: SetupMachine): FoundSkill[] {
     const { source, root, label } = skillRoot;
     const real = places.roots.get(root);
     if (!real) continue;
-    const shipped = "bundled" in skillRoot && skillRoot.bundled ? bundledSkillNames(machine, skillRoot.bundled) : new Set<string>();
     // Dot folders hold the tools' own built-in skills (Codex's .system, Hermes' .hub), not the person's.
     const listed = (dir: string) => (machine.fs.readdir(dir) ?? []).filter((folder) => !folder.startsWith(".")).sort();
     let budget = MAX_SKILL_FOLDERS;
@@ -287,13 +279,53 @@ function findSkills(machine: SetupMachine): FoundSkill[] {
       }
       const text = utf8(bytes);
       const parsed = text === null ? null : parseSkillMd(text);
-      if (!parsed || "error" in parsed || names.has(parsed.name) || shipped.has(parsed.name)) return;
+      if (!parsed || "error" in parsed || names.has(parsed.name)) return;
       names.add(parsed.name);
       found.push({
         name: parsed.name, source, parsed, folder: dir.path, root, origin: join(root, relativeFolder), label: `${label}/${relativeFolder.split(/[\\/]/).join("/")}`, text: text!, sha256: sha256(text!),
       });
     };
     for (const folder of listed(real)) visit(folder, "nested" in skillRoot && skillRoot.nested === true);
+  }
+  return found;
+}
+
+const LIBRARY_PARTS = [
+  { part: "skills", label: "Hermes Agent library" },
+  { part: "optional-skills", label: "Hermes Agent library (optional)" },
+] as const;
+const LIBRARY_DEPTH = 3;
+
+/** The release's own copy of Hermes Agent's skills, filed by category up to three folders deep; `optional` adds the ones
+ * Hermes offers from its hub. Links are never followed. */
+function librarySkills(machine: SetupMachine, optional: boolean): FoundSkill[] {
+  const found: FoundSkill[] = [];
+  const names = new Set<string>();
+  const library = machine.library;
+  if (!library) return found;
+  const listed = (dir: string) => (machine.fs.readdir(dir) ?? []).filter((folder) => !folder.startsWith(".")).sort();
+  for (const { part, label } of LIBRARY_PARTS) {
+    if (part === "optional-skills" && !optional) continue;
+    const root = join(library, part);
+    let budget = MAX_SKILL_FOLDERS;
+    const visit = (relativeFolder: string, depth: number) => {
+      if (budget-- <= 0) return;
+      const dir = join(root, relativeFolder);
+      if (!machine.fs.lstat(dir)?.isDirectory()) return;
+      const bytes = machine.fs.read(join(dir, "SKILL.md"), SKILL_FILE_MAX_BYTES, false);
+      if (!bytes) {
+        if (depth < LIBRARY_DEPTH) for (const inner of listed(dir)) visit(join(relativeFolder, inner), depth + 1);
+        return;
+      }
+      const text = utf8(bytes);
+      const parsed = text === null ? null : parseSkillMd(text);
+      if (!parsed || "error" in parsed || names.has(parsed.name)) return;
+      names.add(parsed.name);
+      found.push({
+        name: parsed.name, source: "hermes", parsed, folder: dir, root, origin: dir, label: `${label}/${relativeFolder.split(/[\\/]/).join("/")}`, text: text!, sha256: sha256(text!),
+      });
+    };
+    for (const folder of listed(root)) visit(folder, 1);
   }
   return found;
 }
@@ -428,13 +460,13 @@ export function claudeCodeSkillInputs(machine: SetupMachine = thisMachine()): Im
 
 /** One copy for every bot, made once however many bots there are or will be. One the scan flags comes in switched off:
  * a person switches it on for a bot after reading it, as with any other import. */
-function importSkills(machine: SetupMachine): NonNullable<SetupImportResult["skills"]> {
+function importSkills(machine: SetupMachine, candidates: FoundSkill[] = findSkills(machine)): NonNullable<SetupImportResult["skills"]> {
   const index = readImportedSkills();
   const budget = { bytes: 0 };
   const result: NonNullable<SetupImportResult["skills"]> = { added: [], present: [], skipped: [], filesLeftOut: 0, review: [] };
   const skip = (name: string, reason: SkillSkip) => result.skipped.push({ name, reason });
   const inputs: ImportedSkillInput[] = [];
-  for (const skill of findSkills(machine)) {
+  for (const skill of candidates) {
     const held = index[skill.name];
     if (alreadyHere(skill, held)) {
       result.present.push(skill.name);
@@ -739,6 +771,21 @@ export function detectSetup(machine: SetupMachine, host: SetupHost): SetupDetect
     ? findTools(machine, current, host).fresh.map(({ name, source }) => ({ name, source }))
     : [];
   return { skills, tools };
+}
+
+/** Hermes Agent's skills as this release ships them: the ones Hermes installs by default and, apart, the optional ones
+ * from its hub, each not yet brought in here. Reads only the release's own folder, so any server may offer it. */
+export function detectHermesLibrary(machine: SetupMachine): HermesLibraryDetection {
+  const index = readImportedSkills();
+  const byDefault = machine.library ? join(machine.library, "skills") : "";
+  const fresh = librarySkills(machine, true).filter((skill) => freshSkill(skill, index[skill.name]));
+  const listed = (skills: FoundSkill[]) => skills.map(({ name, parsed }) => ({ name, description: parsed.description }));
+  return { skills: listed(fresh.filter((skill) => skill.root === byDefault)), optional: listed(fresh.filter((skill) => skill.root !== byDefault)) };
+}
+
+/** Brings Hermes Agent's skills in like any other import; a name already brought in from elsewhere keeps that copy. */
+export function importHermesLibrary(machine: SetupMachine, request: HermesLibraryRequest): NonNullable<SetupImportResult["skills"]> {
+  return importSkills(machine, librarySkills(machine, request.optional === true));
 }
 
 /** Each kind on its own: one that fails reports what it was bringing in as failed, and the other still comes in. */

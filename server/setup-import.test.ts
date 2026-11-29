@@ -9,7 +9,7 @@ import { DATA_DIR } from "./config.ts";
 import { IMPORTED_SKILLS_DIR, importedSkillListings, importedSkillsFor, readImportedSkills, setImportedSkillEnabled } from "./imported-skills.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 import {
-  applySetupImport, detectSetup, secretName, setupPaths, SKILL_COPY_LIMITS, thisMachine, topLevelJsonMember, withoutJsonComments,
+  applySetupImport, detectHermesLibrary, detectSetup, importHermesLibrary, secretName, setupPaths, SKILL_COPY_LIMITS, thisMachine, topLevelJsonMember, withoutJsonComments,
   type SetupFs, type SetupHost, type SetupMachine,
 } from "./setup-import.ts";
 import { installSkill, listSkills } from "./skills.ts";
@@ -694,13 +694,14 @@ describe("Hermes Agent and OpenClaw on this computer", () => {
     put(home, ".openclaw/workspace/skills/triage/SKILL.md", skillMd("triage"));
   }
 
-  it("finds their skills, nested or not, leaving out what Hermes ships and its Hub folder, and their MCP servers", () => {
+  it("finds their skills, nested or not, with the ones Hermes seeded but not its Hub folder, and their MCP servers", () => {
     const home = fixtureHome();
     plantAgents(home);
     const { machine } = machineFor(home);
     const detection = detectSetup(machine, hostFor().host);
     expect(detection.skills).toEqual([
       { name: "deploy-k8s", source: "hermes" },
+      { name: "arxiv", source: "hermes" },
       { name: "standup", source: "hermes" },
       { name: "image-lab", source: "openclaw" },
       { name: "triage", source: "openclaw" },
@@ -721,7 +722,7 @@ describe("Hermes Agent and OpenClaw on this computer", () => {
     const { machine, touched } = machineFor(home);
     const { host, servers } = hostFor();
     const result = applySetupImport(machine, host, { skills: true, tools: true });
-    expect(result.skills?.added.sort()).toEqual(["deploy-k8s", "image-lab", "standup", "triage"]);
+    expect(result.skills?.added.sort()).toEqual(["arxiv", "deploy-k8s", "image-lab", "standup", "triage"]);
     expect(result.tools?.added).toEqual(["github", "linear", "fetch", "docs", "events"]);
     const saved = servers();
     expect(Object.values(saved).every((server: any) => server.enabled === false)).toBe(true);
@@ -732,6 +733,44 @@ describe("Hermes Agent and OpenClaw on this computer", () => {
     expect(JSON.stringify(result)).not.toContain("ghp_hermes_secret");
     expect(readImportedSkills()["deploy-k8s"]).toMatchObject({ source: "hermes" });
     expect(readImportedSkills()["image-lab"]).toMatchObject({ source: "openclaw" });
+  });
+
+  it("offers the Hermes Agent skills the release ships apart from the person's own, by category and deeper", () => {
+    const home = fixtureHome();
+    const library = join(home, "release", "hermes-agent");
+    put(home, ".hermes/skills/research/arxiv/SKILL.md", skillMd("arxiv"));
+    put(home, "release/hermes-agent/skills/research/arxiv/SKILL.md", skillMd("arxiv", "The shipped one."));
+    put(home, "release/hermes-agent/skills/productivity/pdf/SKILL.md", skillMd("pdf"));
+    put(home, "release/hermes-agent/skills/productivity/pdf/scripts/split.py", "print('split')\n");
+    put(home, "release/hermes-agent/optional-skills/mlops/training/unsloth/SKILL.md", skillMd("unsloth"));
+    put(home, "release/hermes-agent/skills/.hub/hidden/SKILL.md", skillMd("hidden"));
+    const { machine } = machineFor(home);
+    const shipped = { ...machine, library };
+    expect(detectSetup(shipped, hostFor().host).skills).toEqual([{ name: "arxiv", source: "hermes" }]);
+    expect(detectHermesLibrary(shipped)).toEqual({
+      skills: [{ name: "pdf", description: "Works with pdf files." }, { name: "arxiv", description: "Works with arxiv files." }],
+      optional: [{ name: "unsloth", description: "Works with unsloth files." }],
+    });
+    expect(applySetupImport(shipped, hostFor().host, { skills: true }).skills?.added).toEqual(["arxiv"]);
+    const brought = importHermesLibrary(shipped, {});
+    expect(brought.added).toEqual(["pdf"]);
+    expect(brought.skipped).toEqual([{ name: "arxiv", reason: "conflict" }]);
+    expect(readImportedSkills().pdf).toMatchObject({ source: "hermes", label: "Hermes Agent library/productivity/pdf" });
+    expect(readdirSync(join(IMPORTED_SKILLS_DIR, "pdf", "scripts"))).toEqual(["split.py"]);
+    expect(detectHermesLibrary(shipped)).toEqual({ skills: [], optional: [{ name: "unsloth", description: "Works with unsloth files." }] });
+    expect(importHermesLibrary(shipped, { optional: true }).added).toEqual(["unsloth"]);
+    expect(readImportedSkills().unsloth).toMatchObject({ label: "Hermes Agent library (optional)/mlops/training/unsloth" });
+  });
+
+  it("ships every Hermes Agent skill in skills/hermes-agent as one the import reads", () => {
+    const { machine } = machineFor(fixtureHome());
+    const library = join(process.cwd(), "skills", "hermes-agent");
+    const found = detectHermesLibrary({ ...machine, library });
+    const count = (dir: string): number => readdirSync(dir, { withFileTypes: true })
+      .reduce((total, entry) => total + (entry.isDirectory() ? count(join(dir, entry.name)) : entry.name === "SKILL.md" ? 1 : 0), 0);
+    expect(found.skills.length).toBe(count(join(library, "skills")));
+    expect(found.skills.length + found.optional.length).toBe(count(library));
+    expect(found.skills.length).toBeGreaterThan(30);
   });
 
   it("follows HERMES_HOME, OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH, and Hermes' Windows home", () => {

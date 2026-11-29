@@ -1,0 +1,25 @@
+# Railway's edge terminates TLS and forwards to $PORT; only it reaches that port from outside.
+:{$PORT:8080} {
+	encode zstd gzip
+	handle /hooks/* {
+		reverse_proxy unix//run/openmausbot/hooks.sock
+	}
+	@railway_https {
+		host {$RAILWAY_PUBLIC_DOMAIN:https-disabled.invalid}
+		header X-Forwarded-Proto https
+	}
+	handle @railway_https {
+		reverse_proxy unix//run/openmausbot/http.sock {
+			header_up X-Forwarded-Proto https
+			header_up -Accept-Encoding
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy unix//run/openmausbot/http.sock {
+			header_up X-Forwarded-Proto http
+			header_up -Accept-Encoding
+			flush_interval -1
+		}
+	}
+}

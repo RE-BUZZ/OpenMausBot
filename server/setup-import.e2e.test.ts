@@ -186,7 +186,7 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
     expect(system).not.toContain("release-notes");
   });
 
-  it("brings Hermes Agent's and OpenClaw's skills and MCP servers in, and never their secrets or Hermes' own skills", async () => {
+  it("brings Hermes Agent's and OpenClaw's skills and MCP servers in, with the skills Hermes seeded, and never their secrets", async () => {
     const skill = (name: string) => `---\nname: ${name}\ndescription: The ${name} skill.\n---\n\nDo the ${name} steps.\n`;
     put(".hermes/skills/devops/deploy-k8s/SKILL.md", skill("deploy-k8s"));
     put(".hermes/skills/research/arxiv/SKILL.md", skill("arxiv"));
@@ -199,18 +199,18 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
 
     const found = await api("GET", "/api/setup-import");
     expect(JSON.parse(found.text)).toEqual({
-      skills: [{ name: "deploy-k8s", source: "hermes" }, { name: "triage", source: "openclaw" }],
+      skills: [{ name: "deploy-k8s", source: "hermes" }, { name: "arxiv", source: "hermes" }, { name: "triage", source: "openclaw" }],
       tools: [{ name: "linear", source: "hermes" }, { name: "events", source: "openclaw" }],
     });
     const brought = await api("POST", "/api/setup-import", { skills: true, tools: true });
-    expect(JSON.parse(brought.text)).toMatchObject({ skills: { added: ["deploy-k8s", "triage"] }, tools: { added: ["linear", "events"] } });
+    expect(JSON.parse(brought.text)).toMatchObject({ skills: { added: ["deploy-k8s", "arxiv", "triage"] }, tools: { added: ["linear", "events"] } });
     const starter = (JSON.parse((await api("GET", "/api/bots")).text) as { bots: Array<{ id: string; name: string }> }).bots.find((bot) => bot.name !== "Later Bot")!;
     const skills = JSON.parse((await api("GET", `/api/bots/${starter.id}/skills`)).text).skills as Array<{ name: string; source: string }>;
     expect(skills).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: "deploy-k8s", source: "~/.hermes/skills/devops/deploy-k8s", origin: "imported" }),
       expect.objectContaining({ name: "triage", source: "~/.openclaw/workspace/skills/triage", origin: "imported" }),
     ]));
-    expect(skills.map((one) => one.name)).not.toContain("arxiv");
+    expect(skills).toEqual(expect.arrayContaining([expect.objectContaining({ name: "arxiv", source: "~/.hermes/skills/research/arxiv" })]));
     const mcp = await api("GET", "/api/mcp/servers");
     expect(JSON.parse(mcp.text).servers).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: "linear", url: "https://mcp.linear.app/mcp", enabled: false }),
