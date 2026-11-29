@@ -23,7 +23,9 @@ Serverless hosts such as Vercel or Netlify cannot run it: their functions stop a
 
 ## Pair a device
 
-The server only lets in devices that pair. With the [Railway CLI](https://docs.railway.com/guides/cli):
+The server only lets in devices that pair. Each time it starts, it prints a sign-in link and code, good for one hour,
+in the service's **Deploy Logs** (set `OMB_PAIR_ON_START=0` to stop that). For another code, restart the service, or
+use the [Railway CLI](https://docs.railway.com/guides/cli):
 
 ```sh
 railway link            # pick the project and service
