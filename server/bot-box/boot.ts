@@ -20,6 +20,7 @@ export async function startBotBoxAtBoot(options: {
   dataDir: string;
   port: number;
   home?: string;
+  sharedFolders?: readonly string[];
   log?: (line: string) => void;
   box?: BotBox;
   /** Off in tests that only want the gates. */
@@ -28,7 +29,7 @@ export async function startBotBoxAtBoot(options: {
 }): Promise<void> {
   const box = options.box ?? botBox;
   const log = options.log ?? ((line: string) => console.log(line));
-  const detection = await box.start({ dataDir: options.dataDir, home: options.home ?? homedir(), port: options.port, denyEnv: BOX_DENY_ENV, log });
+  const detection = await box.start({ dataDir: options.dataDir, home: options.home ?? homedir(), port: options.port, denyEnv: BOX_DENY_ENV, sharedFolders: options.sharedFolders, log });
   // What the server starts with no PATH of its own (a plain spawn) finds nothing in HOME either.
   if (box === botBox && box.enabled()) process.env.PATH = serverPath(process.env.PATH);
   if (detection.box !== "bwrap" || !detection.tools || options.selfCheck === false) return;

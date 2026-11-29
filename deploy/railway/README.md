@@ -36,6 +36,24 @@ desktop app under **＋ → Connect to another computer**.
 Sign the engines in from the app (**Settings → Engines**), or once over `railway ssh` (for example `claude` then
 `/login`). The sign-ins are kept on the volume.
 
+## Your Obsidian vault
+
+Bots can read and write your Obsidian notes, and the **Team map → Knowledge** tab draws them as a graph with the bots
+and their memory.
+
+1. In Obsidian, install the **Obsidian Git** community plugin and push your vault to a private GitHub repository.
+2. Make a GitHub fine-grained token with **Contents: read and write** on that one repository.
+3. In Railway, set `OMB_OBSIDIAN_REPO` to the repository's https address (for example
+   `https://github.com/you/vault.git`) and `OMB_OBSIDIAN_TOKEN` to the token. `OMB_OBSIDIAN_BRANCH` defaults to `main`.
+
+The server pulls and pushes every five minutes (or press **Sync now**), so the bots' notes show up in your Obsidian
+when the plugin pulls.
+
+## Watching the bots work
+
+**Team map → Live** shows every bot at once: who is working and on which step, who needs you, and a button to watch
+its computer. The Team map is under **Tools** in the sidebar, with Advanced mode on (Settings → General).
+
 ## Hermes Agent skills
 
 The image ships Hermes Agent's own skills (`skills/hermes-agent`). Bring them in from

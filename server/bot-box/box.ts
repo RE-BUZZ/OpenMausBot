@@ -254,6 +254,7 @@ export interface StartOptions {
   denyEnv: ReadonlySet<string>;
   codeRoots?: readonly string[];
   engineRoots?: readonly string[];
+  sharedFolders?: readonly string[];
   log?: (line: string) => void;
   /** Overrides for tests. */
   detect?: (env: Record<string, string | undefined>) => BoxDetection;
@@ -305,7 +306,7 @@ export class BotBox {
     this.runner = new BoxRunner({
       bwrap: this.detection.tools.bwrap,
       bridge: { socat: this.detection.tools.socat, bridgeScript: BOX_BRIDGE_SCRIPT, node: process.execPath },
-      setup: { dataDir: options.dataDir, home: options.home, codeRoots: options.codeRoots ?? defaultCodeRoots(), engineRoots: options.engineRoots ?? engineInstallRoots(options.dataDir), bridges },
+      setup: { dataDir: options.dataDir, home: options.home, codeRoots: options.codeRoots ?? defaultCodeRoots(), engineRoots: options.engineRoots ?? engineInstallRoots(options.dataDir), bridges, sharedFolders: options.sharedFolders ?? [] },
       denyEnv: options.denyEnv, seccompFile: this.seccompFile,
       broker: { port: BOX_BROKER_PORT, mintForProcess: this.credentials.mintForProcess, revoke: this.credentials.revoke },
       toolCaches: toolCachesOn(env),

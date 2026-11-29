@@ -17,6 +17,8 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { useCaptionChrome } from "@/components/DesktopCapabilities";
 import { placeOffered } from "@/lib/place";
 import { TeamCanvas } from "./TeamCanvas";
+import { TeamLiveBoard } from "./TeamLiveBoard";
+import { KnowledgeMap } from "./KnowledgeMap";
 import { TeamDialog } from "./TeamDialog";
 import { TeamMemoryDialog } from "./TeamMemoryDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -280,6 +282,7 @@ export function TeamMapPage() {
   const [teamEditor, setTeamEditor] = useState<{ section?: string; rename?: boolean } | null>(null);
   const [deletingTeam, setDeletingTeam] = useState<string | null>(null);
   const [computersOpen, setComputersOpen] = useState(false);
+  const [mapView, setMapView] = useState<"team" | "live" | "knowledge">("team");
   const [createComputerRequest, setCreateComputerRequest] = useState(0);
   const [computers, setComputers] = useState<TeamComputer[]>([]);
   const [computerDrop, setComputerDrop] = useState<{ id: string; section: string } | null>(null);
@@ -361,6 +364,14 @@ export function TeamMapPage() {
           </div>
           <p className="mt-1 text-[12px] text-ink-secondary">{t("canvas.description")}</p>
         </div>
+        <div role="tablist" aria-label={t("canvas.views")} className="flex items-center gap-1 rounded-full bg-inset p-1">
+          {(["team", "live", "knowledge"] as const).map((view) => (
+            <button key={view} type="button" role="tab" aria-selected={mapView === view} onClick={() => setMapView(view)}
+              className={cn("rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors", mapView === view ? "bg-ink text-app" : "text-ink-secondary hover:text-ink")}>
+              {t(`canvas.view.${view}`)}
+            </button>
+          ))}
+        </div>
         {!remoteClient && <div className="flex items-center gap-2">
           <button onClick={() => setShowComputers(!showComputers)} aria-pressed={showComputers} title={t("canvas.showComputersHint")}
             className={cn("flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px] font-medium transition-colors", showComputers ? "border-accent/40 bg-accent/10 text-ink" : "border-hairline/60 bg-panel text-ink-secondary hover:bg-control hover:text-ink")}>
@@ -388,7 +399,9 @@ export function TeamMapPage() {
         {error || refreshError}
         <button aria-label={t("common.close")} className="rounded p-1 hover:bg-danger/10" onClick={() => { setError(null); setRefreshError(null); }}><X size={14} /></button>
       </div>}
-      <div className="relative flex min-h-0 flex-1">
+      {mapView === "live" && <TeamLiveBoard bots={bots} />}
+      {mapView === "knowledge" && <KnowledgeMap />}
+      <div className={cn("relative flex min-h-0 flex-1", mapView !== "team" && "hidden")}>
       <div className="relative flex min-h-0 min-w-0 flex-1">
       <TeamCanvas sections={sections} edges={edges} canManage={!remoteClient && admin !== false} onMove={requestMove} taggedBotIds={taggedBotIds} sent={sent} bottomInset={bots.length ? 96 : 0}
         settling={!remoteClient && (!computersChoiceLoaded || (showComputers && !mapComputers.answered))}
@@ -409,7 +422,7 @@ export function TeamMapPage() {
       {!remoteClient && <CanvasComputers open={computersOpen} createRequest={createComputerRequest} drop={computerDrop} sections={sections}
         onClose={() => setComputersOpen(false)} onDropHandled={clearComputerDrop} onChange={setComputers} />}
       </div>
-      {edges.length > 0 && <details className="shrink-0 border-t border-hairline/40 bg-panel px-6 py-3">
+      {mapView === "team" && edges.length > 0 && <details className="shrink-0 border-t border-hairline/40 bg-panel px-6 py-3">
         <summary className="cursor-pointer text-[12px] text-ink-secondary">{t("canvas.whoHandsOn")} · {edges.length}</summary>
         <div className="mt-3 max-h-48 space-y-2 overflow-y-auto">{edges.slice(0, 12).map((edge) => <EdgeRow key={`${edge.sourceBotId}:${edge.targetBotId}`} edge={edge} bots={bots} />)}</div>
       </details>}

@@ -50,6 +50,9 @@ export interface BoxSetup {
   bridges: readonly BoxBridge[];
   /** The descriptor number the box reads its seccomp filter from (`--seccomp FD`), or none. */
   seccompFd?: number;
+  /** Folders every bot shares read-write at their own paths (the Obsidian vault); absent ones are skipped. Never on a
+   * Team Cloud, where a bot's turn is one person's and these folders are everyone's. */
+  sharedFolders?: readonly string[];
   /** Test knobs; production passes none. */
   mutate?: ReadonlySet<BoxMutation>;
 }
@@ -363,6 +366,12 @@ export function planBox(setup: BoxSetup, request: BoxRequest, signIns?: SignInMa
     if (["/usr", "/etc", ...BROWSER_ROOTS, ...setup.codeRoots, ...setup.engineRoots].some((base) => under(full, resolve(base)))) continue;
     readOnly.add(full);
     mounts.push({ kind: "ro", source: full, target: full, optional: true });
+  }
+
+  for (const folder of setup.sharedFolders ?? []) {
+    const shared = resolve(folder);
+    mounts.push({ kind: "bind", source: shared, target: shared, optional: true });
+    if (!writable.includes(shared)) writable.push(shared);
   }
 
   // The team's shared folder, at one path in every box: its own line, as nothing else is bound there.
