@@ -27,13 +27,15 @@ export const SKINS: readonly Skin[] = [
   { id: "halloween", name: "Halloween", tagline: "Plum after dark, lit in pumpkin orange. Bats optional." },
   { id: "diwali", name: "Diwali", tagline: "Indigo night, lit in marigold and diya gold. Fireworks optional." },
   { id: "aurora", name: "Aurora", tagline: "Near-black, crossed by a band of green light. Glass on top." },
+  { id: "onyx", name: "Onyx", tagline: "True black and white, nothing extra. Every action a white pill." },
+  { id: "snow", name: "Snow", tagline: "True white, black pills, soft grey bubbles. Onyx in reverse." },
 ];
 
 /** "system" follows the OS between the light and dark skins below; anything else pins one skin. */
 export type SkinChoice = SkinId | "system";
-export const THEME_SKINS = { light: "daylight", dark: "midnight" } as const satisfies Record<"light" | "dark", SkinId>;
+export const THEME_SKINS = { light: "snow", dark: "onyx" } as const satisfies Record<"light" | "dark", SkinId>;
 
-export const DEFAULT_SKIN_CHOICE: SkinChoice = "system";
+export const DEFAULT_SKIN_CHOICE: SkinChoice = "snow";
 export const PRIOR_INSTALL_SKIN: SkinId = "midnight";
 
 const KEY = "omb-skin";

@@ -12386,5 +12386,7 @@
   "settings.import.hermesOptional": "Also bring in the {count} optional skills from Hermes' hub",
   "settings.import.hermesOptionalLabel": "Include optional skills",
   "settings.import.hermesBring": "Bring in {count} skills",
-  "settings.import.hermesAdded": "Added {count} skills. Each bot lists the ones that fit what it does; change that under its Skills."
+  "settings.import.hermesAdded": "Added {count} skills. Each bot lists the ones that fit what it does; change that under its Skills.",
+  "skins.tagline.onyx": "True black and white, nothing extra. Every action a white pill.",
+  "skins.tagline.snow": "True white, black pills, soft grey bubbles. Onyx in reverse."
 }

@@ -12386,5 +12386,7 @@
   "settings.import.hermesOptional": "Trazer também as {count} skills opcionais do hub do Hermes",
   "settings.import.hermesOptionalLabel": "Incluir skills opcionais",
   "settings.import.hermesBring": "Trazer {count} skills",
-  "settings.import.hermesAdded": "{count} skills adicionadas. Cada bot lista as que combinam com o que ele faz; mude isso nas Skills dele."
+  "settings.import.hermesAdded": "{count} skills adicionadas. Cada bot lista as que combinam com o que ele faz; mude isso nas Skills dele.",
+  "skins.tagline.onyx": "Preto e branco puros, nada a mais. Cada ação é uma pílula branca.",
+  "skins.tagline.snow": "Branco puro, pílulas pretas, balões cinza-claro. O Onyx ao contrário."
 }

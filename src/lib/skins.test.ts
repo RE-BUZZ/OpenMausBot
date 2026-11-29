@@ -40,11 +40,11 @@ describe("skins", () => {
     }
   });
 
-  it("tints a hovered menu row with ink at 6% in Midnight and Daylight, and with raised at 70% in every other skin", () => {
+  it("tints a hovered menu row with ink at 6% in Midnight, Daylight, Onyx and Snow, and with raised at 70% in every other skin", () => {
     for (const id of SKIN_IDS) {
       const body = css.match(new RegExp(`\\[data-skin="${id}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
       const token = (name: string) => body.match(new RegExp(`(?:^|\\s)${name}:\\s*([^;]+);`))?.[1]?.trim();
-      const expected = id === "midnight" || id === "daylight"
+      const expected = ["midnight", "daylight", "onyx", "snow"].includes(id)
         ? `${token("--color-ink")}0f`
         : "color-mix(in srgb, var(--color-raised) 70%, transparent)";
       expect(token("--color-menu-hover"), id).toBe(expected);
@@ -54,7 +54,7 @@ describe("skins", () => {
   it("selects a code-only light or dark palette in every nearest skin", () => {
     for (const id of SKIN_IDS) {
       const body = css.match(new RegExp(`\\[data-skin="${id}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
-      const scheme = ["atelier", "lagoon", "linen", "daylight", "meadow", "pop"].includes(id) ? "light" : "dark";
+      const scheme = ["atelier", "lagoon", "linen", "daylight", "meadow", "pop", "snow"].includes(id) ? "light" : "dark";
       expect(body).toContain(`--code-color-scheme: ${scheme};`);
     }
     expect(css).toMatch(/\.chat-md \.shiki\s*\{\s*color-scheme:\s*var\(--code-color-scheme\);\s*\}/);
@@ -69,11 +69,11 @@ describe("skins", () => {
     expect(PRIOR_INSTALL_SKIN).toBe("midnight");
   });
 
-  it("follows the computer between Daylight and Midnight by default", () => {
-    expect(DEFAULT_SKIN_CHOICE).toBe("system");
-    expect(THEME_SKINS).toEqual({ light: "daylight", dark: "midnight" });
-    expect(resolveSkin("system", false)).toBe("daylight");
-    expect(resolveSkin("system", true)).toBe("midnight");
+  it("opens in Snow, with Snow and Onyx as the light and dark pair", () => {
+    expect(DEFAULT_SKIN_CHOICE).toBe("snow");
+    expect(THEME_SKINS).toEqual({ light: "snow", dark: "onyx" });
+    expect(resolveSkin("system", false)).toBe("snow");
+    expect(resolveSkin("system", true)).toBe("onyx");
     expect(resolveSkin("meadow", true)).toBe("meadow");
   });
 
@@ -101,8 +101,14 @@ describe("skins", () => {
     },
   );
 
-  it("adds Aurora last, dark, with its light field kept off the picker miniature", () => {
-    expect(SKIN_IDS.at(-1)).toBe("aurora");
+  it("adds Onyx and Snow last, dark then light, each a true black or white page", () => {
+    expect(SKIN_IDS.slice(-2)).toEqual(["onyx", "snow"]);
+    expect(css).toMatch(/\[data-skin="onyx"\] \{[^}]*--color-app: #000000;/);
+    expect(css).toMatch(/\[data-skin="snow"\] \{[^}]*--color-app: #ffffff;/);
+  });
+
+  it("adds Aurora after Diwali, dark, with its light field kept off the picker miniature", () => {
+    expect(SKIN_IDS.at(-3)).toBe("aurora");
     expect(SKINS.find((s) => s.id === "aurora")?.name).toBe("Aurora");
     expect(css).toMatch(/\[data-skin="aurora"\] \{[^}]*--code-color-scheme: dark;/);
     expect(css).toMatch(/@scope \(\[data-skin="aurora"\]:not\(\[data-skin-preview\]\)\) to \(\[data-skin\]\)\s*\{\s*main\.bg-app\s*\{/);

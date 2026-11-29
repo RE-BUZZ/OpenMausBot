@@ -268,7 +268,7 @@
 }
 /* Daylight's composer rests on that lift alone; its 0.5px ring comes back on hover and while it holds focus.
    Unlayered, so it wins over the ring utility the shell carries. */
-:root[data-skin="daylight"] .composer-shell:not(:hover, :focus-within) {
+:root:is([data-skin="daylight"], [data-skin="snow"]) .composer-shell:not(:hover, :focus-within) {
   --tw-ring-color: transparent;
 }
 
@@ -1153,6 +1153,146 @@
   --identity-chrome: #B3BAC4;
 }
 
+/* ── Onyx ──────────────────────────────────────────────────────────────────
+   Pure black and white, nothing extra: the ground is true black, surfaces
+   step up in neutral greys, and the accent is the ink itself, so every
+   action is a white pill on black. Takes Midnight's neutral-pill buttons and
+   flat settings sheet.
+   ───────────────────────────────────────────────────────────────────────── */
+[data-skin="onyx"] {
+  --code-color-scheme: dark;
+  --color-app: #000000;
+  --color-panel: #0a0a0a;
+  --color-frame: var(--color-panel);
+  --color-raised: #171717;
+  --color-raised-hover: #212121;
+  --color-composer: #121212;
+  --color-composer-ring: #2a2a2a;
+  --color-card: #141414;
+  --color-menu: #141414;
+  --color-menu-hover: #fafafa0f;
+  --color-menu-active: #fafafa17;
+  --color-inset: #0e0e0e;
+  --color-control: #262626;
+  --color-hairline: #2e2e2e;
+
+  --color-ink: #fafafa;
+  --color-ink-secondary: #fafafaa8;
+  --color-ink-tertiary: #fafafa91;
+
+  --color-accent: #fafafa;
+  --color-accent-border: #ffffff;
+  --color-accent-text: #e6e6e6;
+  --color-accent-ink: #000000;
+  --color-focus: #a3a3a3;
+  --color-bubble-user: #262626;
+  --color-bubble-user-ink: #fafafa;
+
+  --color-success: #3ddc84;
+  --color-danger: #ff5a67;
+  --color-danger-ink: #2a0508;
+  --color-success-ink: #04210f;
+  --color-warning: #ffa31a;
+  --color-scrollbar: #2e2e2e;
+  --color-maus-line: #fafafa;
+
+  --color-edge: #fafafa12;
+
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, sans-serif;
+  --tracking-ui: 0.01em;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 20px;
+  --radius-4xl: 22px;
+  --identity-green: #009957;
+  --identity-blue: #377FE6;
+  --identity-red: #D94B52;
+  --identity-orange: #E78531;
+  --identity-purple: #8d69ce;
+  --identity-cyan: #0EA5C6;
+  --identity-pink: #D84F8B;
+  --identity-yellow: #D8A729;
+  --identity-teal: #01A492;
+  --identity-coral: #E5634E;
+  --identity-silver: #A8ADB4;
+  --identity-chrome: #B3BAC4;
+}
+
+/* ── Snow ──────────────────────────────────────────────────────────────────
+   Onyx in reverse: a true white page, the faintest grey for the sidebar
+   and the bot's words, and the ink as the accent, so every action is a black
+   pill on white. Your own messages sit in a soft grey bubble. Takes
+   Daylight's pill buttons, resting composer and settings sheet.
+   ───────────────────────────────────────────────────────────────────────── */
+[data-skin="snow"] {
+  --code-color-scheme: light;
+  --color-app: #ffffff;
+  --color-panel: #f7f7f7;
+  --color-frame: var(--color-panel);
+  --color-raised: #ebebeb;
+  --color-raised-hover: #e0e0e0;
+  --color-card: #f4f4f4;
+  --color-inset: #ececec;
+  --color-control: #e6e6e6;
+  --color-hairline: #0a0a0a3d;
+  --color-edge: #0a0a0a1a;
+
+  --color-ink: #0a0a0a;
+  --color-ink-secondary: #0a0a0aad;
+  --color-ink-tertiary: #0a0a0aa6;
+
+  --color-accent: #0a0a0a;
+  --color-accent-border: #2b2b2b;
+  --color-accent-text: #1d4ed8;
+  --color-focus: #2563eb;
+  --color-accent-ink: #ffffff;
+  --color-composer: #ffffff;
+  --color-composer-ring: #0a0a0a1f;
+  --color-menu: #ffffff;
+  --color-menu-hover: #0a0a0a0f;
+  --color-menu-active: #0a0a0a14;
+  --color-bubble-user: #ececec;
+  --color-bubble-user-ink: #0a0a0a;
+
+  --color-success: #007a44;
+  --color-danger: #cd2834;
+  --color-danger-ink: #ffffff;
+  --color-success-ink: #ffffff;
+  --color-warning: #9c5b00;
+  --color-scrollbar: #cfcfcf;
+  --color-maus-line: #5f5f5f;
+
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, sans-serif;
+  --tracking-ui: 0.01em;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 20px;
+  --radius-4xl: 22px;
+  --identity-green: #00864c;
+  --identity-blue: #2271e3;
+  --identity-red: #d63a42;
+  --identity-orange: #b35e15;
+  --identity-purple: #8057C8;
+  --identity-cyan: #0b7f99;
+  --identity-pink: #d2357a;
+  --identity-yellow: #91701b;
+  --identity-teal: #018375;
+  --identity-coral: #d83920;
+  --identity-silver: #6e7580;
+  --identity-chrome: #697688;
+  --shadow-float: 0 4px 12px -1px rgb(10 10 10 / 0.08), 0 2px 4px -2px rgb(10 10 10 / 0.06);
+}
+
 /* Every popover and menu in the menu tone, flat in Midnight and on a soft lift in Daylight. A popover's rim is its
    border, never a ring, so clearing box-shadow leaves the rim. */
 .popover-surface {
@@ -1162,31 +1302,31 @@
 :where(svg.lucide[stroke-width="2"]) {
   stroke-width: 1.9;
 }
-:root[data-skin="midnight"] .popover-surface {
+:root:is([data-skin="midnight"], [data-skin="onyx"]) .popover-surface {
   box-shadow: 0 14px 32px -10px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
 }
-:root[data-skin="daylight"] .popover-surface {
+:root:is([data-skin="daylight"], [data-skin="snow"]) .popover-surface {
   box-shadow: 0 10px 20px -3px rgb(28 28 28 / 0.1), 0 4px 6px -4px rgb(28 28 28 / 0.1);
 }
 
 /* In Midnight and Daylight a primary action is a neutral pill: white on dark, black on light. Unlayered, so it wins
    over the accent fill a call site may still carry. */
-:root:is([data-skin="midnight"], [data-skin="daylight"]) .ui-button-primary {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) .ui-button-primary {
   border-color: transparent;
   background: var(--color-ink);
   color: var(--color-app);
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"]) .ui-button-primary:not(:disabled):is(:hover, :active) {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) .ui-button-primary:not(:disabled):is(:hover, :active) {
   background: color-mix(in srgb, var(--color-ink) 88.5%, var(--color-app));
   color: var(--color-app);
   filter: none;
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"]) .ui-button-primary:disabled {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) .ui-button-primary:disabled {
   opacity: 1;
   background: color-mix(in srgb, var(--color-ink) 13%, transparent);
   color: color-mix(in srgb, var(--color-ink) 30%, transparent);
 }
-:root[data-skin="daylight"] .ui-button-primary:disabled {
+:root:is([data-skin="daylight"], [data-skin="snow"]) .ui-button-primary:disabled {
   background: color-mix(in srgb, var(--color-ink) 15%, transparent);
 }
 
@@ -1325,7 +1465,7 @@
 [data-reply-bubble] [data-table-card] thead {
   background: color-mix(in srgb, var(--color-card), var(--color-ink) 4%);
 }
-:root[data-skin="daylight"] [data-reply-bubble] [data-table-card] thead {
+:root:is([data-skin="daylight"], [data-skin="snow"]) [data-reply-bubble] [data-table-card] thead {
   background: color-mix(in srgb, var(--color-card), var(--color-ink) 3%);
 }
 /* A section that opens right after a table keeps the space a heading gets elsewhere in the reply. */
@@ -1609,21 +1749,21 @@ body {
   }
   /* A secondary action in Midnight and Daylight: a faint ink wash with a hairline of ink. Layered, so a
      call site's own fill (an ink pill, a danger outline) still wins. */
-  :root[data-skin="midnight"] .ui-button {
+  :root:is([data-skin="midnight"], [data-skin="onyx"]) .ui-button {
     border-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
     background: color-mix(in srgb, var(--color-ink) 4%, transparent);
   }
-  :root[data-skin="midnight"] .ui-button:enabled:is(:hover, :active) {
+  :root:is([data-skin="midnight"], [data-skin="onyx"]) .ui-button:enabled:is(:hover, :active) {
     background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
-  :root:is([data-skin="midnight"], [data-skin="daylight"]) :is(.ui-button, .ui-icon-button) {
+  :root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) :is(.ui-button, .ui-icon-button) {
     border-radius: 9999px;
   }
-  :root[data-skin="daylight"] .ui-button {
+  :root:is([data-skin="daylight"], [data-skin="snow"]) .ui-button {
     border-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
     background: color-mix(in srgb, var(--color-ink) 6%, transparent);
   }
-  :root[data-skin="daylight"] .ui-button:enabled:is(:hover, :active) {
+  :root:is([data-skin="daylight"], [data-skin="snow"]) .ui-button:enabled:is(:hover, :active) {
     background: color-mix(in srgb, var(--color-ink) 10%, transparent);
   }
   /* A dialog for the first-run surfaces: the menu tone on a hairline of ink, lifted only in Daylight. */
@@ -1636,11 +1776,11 @@ body {
     height: 0.5px;
     background: color-mix(in srgb, var(--color-ink) 10%, transparent);
   }
-  :root[data-skin="daylight"] .ui-modal {
+  :root:is([data-skin="daylight"], [data-skin="snow"]) .ui-modal {
     border-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
     box-shadow: 0 20px 32px -5px rgb(28 28 28 / 0.1), 0 8px 12px -6px rgb(28 28 28 / 0.1);
   }
-  :root[data-skin="daylight"] .ui-modal-divider {
+  :root:is([data-skin="daylight"], [data-skin="snow"]) .ui-modal-divider {
     background: color-mix(in srgb, var(--color-ink) 12%, transparent);
   }
   /* Dims the app under a first-run dialog as a sheet does: half in a light skin, deeper in a dark one. */
@@ -1852,11 +1992,11 @@ body {
   --switch-knob-on: #fff;
   --switch-outline: color-mix(in srgb, var(--color-ink) 50%, transparent);
 }
-:root[data-skin="midnight"] [data-settings-look] {
+:root:is([data-skin="midnight"], [data-skin="onyx"]) [data-settings-look] {
   --settings-edge: color-mix(in srgb, var(--color-ink) 9%, transparent);
   --switch-outline: color-mix(in srgb, var(--color-ink) 40%, transparent);
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"]) [data-settings-look] {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) [data-settings-look] {
   --switch-on: var(--color-ink);
   --switch-knob-on: var(--color-app);
 }
@@ -1975,28 +2115,28 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [data-settings-highlight] { animation: none; }
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"]) [data-settings-look] .glass-surface {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) [data-settings-look] .glass-surface {
   background: var(--color-app);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
   box-shadow: none;
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"]) [data-settings-look] .glass-rail {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) [data-settings-look] .glass-rail {
   background: transparent;
   border-right: 0.5px solid var(--settings-edge);
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"]) [data-settings-look] .glass-surface .bg-card {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) [data-settings-look] .glass-surface .bg-card {
   background-color: var(--color-menu);
 }
-:root:is([data-skin="midnight"], [data-skin="daylight"]) [data-settings-look] .bg-inset {
+:root:is([data-skin="midnight"], [data-skin="onyx"], [data-skin="daylight"], [data-skin="snow"]) [data-settings-look] .bg-inset {
   background-color: transparent;
   border-color: var(--settings-edge);
 }
-:root[data-skin="midnight"] [data-settings-look] > .glass-scrim {
+:root:is([data-skin="midnight"], [data-skin="onyx"]) [data-settings-look] > .glass-scrim {
   background: rgb(0 0 0 / 0.55);
 }
-:root[data-skin="daylight"] [data-settings-look] > .glass-scrim {
+:root:is([data-skin="daylight"], [data-skin="snow"]) [data-settings-look] > .glass-scrim {
   background: rgb(0 0 0 / 0.18);
 }
 /* Settings fades its bottom edge only while more lies below: the fade rides the pane's own scroll, so it is absent
@@ -2037,7 +2177,7 @@ body {
   }
 }
 /* Over a light scrim the sheet needs its own lift. */
-:root[data-skin="daylight"] [data-settings-look] .glass-surface {
+:root:is([data-skin="daylight"], [data-skin="snow"]) [data-settings-look] .glass-surface {
   box-shadow: 0 24px 64px -16px rgb(28 28 28 / 0.28), 0 2px 8px rgb(28 28 28 / 0.06);
 }
 @media (min-width: 768px) {
@@ -3621,14 +3761,14 @@ button:disabled.bg-danger {
   outline-offset: -1.5px;
 }
 :root,
-:is([data-skin="midnight"], [data-skin="foundry"], [data-skin="graphite"], [data-skin="dusk"], [data-skin="halloween"], [data-skin="diwali"], [data-skin="aurora"]) {
+:is([data-skin="midnight"], [data-skin="foundry"], [data-skin="graphite"], [data-skin="dusk"], [data-skin="halloween"], [data-skin="diwali"], [data-skin="aurora"], [data-skin="onyx"]) {
   --radius-menu: 12px;
   --menu-shadow: 0 14px 32px -10px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
 }
 :is([data-skin="atelier"], [data-skin="lagoon"], [data-skin="linen"], [data-skin="meadow"], [data-skin="pop"]) {
   --menu-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.04);
 }
-:is([data-skin="daylight"]) {
+:is([data-skin="daylight"], [data-skin="snow"]) {
   --menu-shadow: 0 10px 20px -3px rgb(28 28 28 / 0.1), 0 4px 6px -4px rgb(28 28 28 / 0.1);
 }
 
